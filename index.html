@@ -5,46 +5,76 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>어신의 도구 - 낚시 인증샷 메이커</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@900&family=Nanum+Brush+Script&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@900&display=swap');
         
-        body { font-family: 'Pretendard', sans-serif; margin: 0; padding: 20px; background: #1a1c20; color: #fff; text-align: center; }
-        .header { margin-bottom: 20px; }
-        .header h1 { font-size: 24px; color: #00d2ff; margin: 0; }
-        .header p { font-size: 12px; opacity: 0.7; }
+        body { font-family: 'Pretendard', sans-serif; margin: 0; padding: 20px; background: #121418; color: #fff; text-align: center; }
+        .header { margin-bottom: 15px; }
+        .header h1 { font-size: 26px; color: #00d2ff; margin: 0; letter-spacing: -1px; }
+        .header p { font-size: 13px; opacity: 0.6; margin-top: 5px; }
 
-        /* 사진 영역 */
-        #canvas-container { width: 100%; max-width: 500px; margin: 0 auto 20px; background: #333; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); line-height: 0; }
+        /* 사진 전시 영역 */
+        #canvas-container { 
+            width: 100%; 
+            max-width: 600px; 
+            margin: 0 auto 15px; 
+            background: #000; 
+            border-radius: 15px; 
+            overflow: hidden; 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6); 
+            line-height: 0;
+            border: 2px solid #333;
+        }
         canvas { width: 100%; height: auto; display: block; }
 
-        /* 입력창 영역 */
-        .edit-box { background: #2a2d34; padding: 15px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; max-width: 500px; margin: 0 auto; }
-        .input-row { display: flex; gap: 8px; }
-        input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #1a1c20; color: white; font-size: 14px; outline: none; }
-        input:focus { border-color: #00d2ff; }
+        /* 편집 도구함 */
+        .edit-box { 
+            background: #1f2229; 
+            padding: 20px; 
+            border-radius: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            max-width: 600px; 
+            margin: 0 auto;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+        }
+        .input-row { display: flex; gap: 10px; }
+        input { 
+            flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #3d424d; 
+            background: #121418; color: white; font-size: 14px; outline: none; 
+            font-family: inherit;
+        }
+        input:focus { border-color: #00d2ff; background: #1a1c22; }
 
-        /* 버튼류 */
-        .btn { padding: 12px; border-radius: 8px; border: none; font-weight: 900; cursor: pointer; font-size: 15px; transition: 0.2s; }
-        .btn-upload { background: #00d2ff; color: #1a1c20; width: 100%; max-width: 500px; margin-bottom: 10px; }
-        .btn-save { background: #2ecc71; color: white; margin-top: 10px; }
-        .btn-reset { background: #ff4757; color: white; }
+        /* 보정 슬라이더 존 */
+        .slider-section {
+            background: #121418;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 5px 0;
+        }
+        .slider-row { display: flex; align-items: center; gap: 12px; }
+        .slider-label { font-size: 14px; font-weight: 900; color: #00d2ff; min-width: 70px; text-align: left; }
+        input[type="range"] { flex: 1; cursor: pointer; accent-color: #00d2ff; }
+
+        /* 버튼 디자인 */
+        .btn { padding: 14px; border-radius: 10px; border: none; font-weight: 900; cursor: pointer; font-size: 16px; transition: 0.2s; font-family: inherit; }
+        .btn-upload { background: #fee500; color: #3c1e1e; width: 100%; max-width: 600px; margin-bottom: 12px; }
+        .btn-save { background: #2ecc71; color: white; }
+        .btn-reset { background: #444; color: #bbb; }
 
         #file-input { display: none; }
-        
-        /* 💡 보정 슬라이더 스타일 */
-        .slider-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
-        .slider-row label { font-size: 12px; min-width: 60px; color: #00d2ff; }
-        input[type="range"] { flex: 1; cursor: pointer; }
     </style>
 </head>
 <body>
 
     <div class="header">
         <h1>어신의 도구 🎣</h1>
-        <p>사진 한 장으로 대물의 감동을 완성하세요</p>
+        <p>낚시꾼의 자존심, 사진 한 장으로 증명하세요</p>
     </div>
 
     <input type="file" id="file-input" accept="image/*">
-    <button class="btn btn-upload" onclick="document.getElementById('file-input').click()">📸 대물 사진 불러오기</button>
+    <button class="btn btn-upload" onclick="document.getElementById('file-input').click()">📸 대물 사진 선택하기 (갤러리)</button>
 
     <div id="canvas-container">
         <canvas id="mainCanvas"></canvas>
@@ -52,20 +82,23 @@
 
     <div class="edit-box">
         <div class="input-row">
-            <input type="text" id="fishName" placeholder="어종 (예: 대물우럭)" oninput="drawAll()">
-            <input type="text" id="fishSize" placeholder="크기 (예: 48cm)" oninput="drawAll()">
+            <input type="text" id="fishName" placeholder="어종 (예: 고덕 대물우럭)" oninput="drawAll()">
+            <input type="text" id="fishSize" placeholder="크기 (예: 52cm)" oninput="drawAll()">
         </div>
         <div class="input-row">
-            <input type="text" id="fishLoc" placeholder="장소 (예: 안흥항)" oninput="drawAll()">
+            <input type="text" id="fishLoc" placeholder="장소 (예: 안흥 앞바다)" oninput="drawAll()">
             <input type="text" id="fisher" placeholder="조사 (예: 찬둥)" oninput="drawAll()">
         </div>
         
-        <div class="slider-row">
-            <label>눈알 싱싱</label>
-            <input type="range" id="brightness" min="0" max="40" value="0" oninput="drawAll()">
+        <div class="slider-section">
+            <div class="slider-row">
+                <span class="slider-label">✨눈알싱싱</span>
+                <input type="range" id="boost" min="0" max="50" value="0" oninput="drawAll()">
+            </div>
+            <p style="font-size: 10px; color: #666; margin: 8px 0 0 0; text-align: left;">* 슬라이더를 밀면 비늘 광택과 눈알 선명도가 살아납니다.</p>
         </div>
         
-        <div class="input-row">
+        <div class="input-row" style="margin-top: 10px;">
             <button class="btn btn-reset" style="flex: 1;" onclick="resetEdit()">초기화</button>
             <button class="btn btn-save" style="flex: 2;" onclick="saveImage()">🎁 보정 사진 저장하기</button>
         </div>
@@ -77,15 +110,16 @@
         const fileInput = document.getElementById('file-input');
         let originalImg = null;
 
-        // 사진 불러오기
+        // 사진 파일 읽기
         fileInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
+            if(!file) return;
             const reader = new FileReader();
             reader.onload = function(event) {
                 const img = new Image();
                 img.onload = function() {
                     originalImg = img;
-                    // 캔버스 크기 조정 (원본 비율 유지)
+                    // 모바일 화면에 맞게 캔버스 크기 세팅
                     canvas.width = img.width;
                     canvas.height = img.height;
                     drawAll();
@@ -95,69 +129,70 @@
             reader.readAsDataURL(file);
         });
 
-        // 모든 요소를 다시 그리는 메인 함수
+        // 💡 렌더링 엔진 (보정 로직 핵심)
         function drawAll() {
             if (!originalImg) return;
 
-            // 1. 원본 이미지 그리기
-            ctx.filter = `brightness(${100 + parseInt(document.getElementById('brightness').value)}%) contrast(110%)`;
+            // 1. 보정 필터 적용 (밝기만 올리는 게 아니라 대비와 채도를 깎아 넣음)
+            const val = parseInt(document.getElementById('boost').value);
+            
+            // 대비(Contrast) 2배, 채도(Saturate) 2.5배로 눈알과 비늘 색감을 찐하게 만듦
+            // 밝기(Brightness)는 아주 살짝만 보조해서 화면이 뿌얘지는 걸 방지
+            ctx.filter = `contrast(${100 + val * 2}%) saturate(${100 + val * 2.5}%) brightness(${100 + val * 0.3}%)`;
             ctx.drawImage(originalImg, 0, 0);
-            ctx.filter = 'none';
+            ctx.filter = 'none'; // 필터 해제 후 텍스트 작업
 
-            // 2. 우측 하단 스탬프 찍기
-            const padding = canvas.width * 0.05;
-            const fontSize = canvas.width * 0.045; // 이미지 크기에 비례한 폰트
-            
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'bottom';
-            
-            // 그림자 효과 (가독성)
-            ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
-            ctx.shadowBlur = 7;
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = "black";
-
-            const name = document.getElementById('fishName').value;
-            const size = document.getElementById('fishSize').value;
-            const loc = document.getElementById('fishLoc').value;
-            const user = document.getElementById('fisher').value;
+            // 2. 인증 스탬프 디자인
+            const name = document.getElementById('fishName').value || '대물 물고기';
+            const size = document.getElementById('fishSize').value || '기록 갱신';
+            const loc = document.getElementById('fishLoc').value || '비밀 포인트';
+            const user = document.getElementById('fisher').value || '찬둥';
             const date = new Date().toLocaleDateString();
 
-            // 텍스트 그리기 (아래서부터 위로)
-            const textLines = [
-                `조사: ${user || '찬둥'}`,
-                `일시: ${date}`,
-                `장소: ${loc || '바다 어딘가'}`,
-                `크기: ${size || '미측정'}`,
-                `어종: ${name || '물고기'}`
+            const padding = canvas.width * 0.05;
+            const fontSize = canvas.width * 0.045; 
+            
+            ctx.textAlign = 'right';
+            
+            // 텍스트 가독성을 위한 그림자 처리
+            ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = "black";
+
+            const lines = [
+                { text: `조사: ${user}`, color: 'white' },
+                { text: `일시: ${date}`, color: 'white' },
+                { text: `장소: ${loc}`, color: 'white' },
+                { text: `크기: ${size}`, color: '#fee500' }, // 크기는 강조색
+                { text: `어종: ${name}`, color: '#00d2ff' }  // 어종은 포인트색
             ];
 
-            ctx.fillStyle = "#00d2ff"; // 포인트 컬러
-            ctx.font = `italic bold ${fontSize * 1.2}px 'Pretendard'`;
-            
-            textLines.reverse().forEach((line, index) => {
-                const yPos = canvas.height - padding - (index * fontSize * 1.3);
-                ctx.strokeText(line, canvas.width - padding, yPos);
-                ctx.fillText(line, canvas.width - padding, yPos);
-                ctx.fillStyle = "white"; // 첫 줄(어종)만 파란색, 나머진 흰색
-                ctx.font = `bold ${fontSize}px 'Pretendard'`;
+            lines.forEach((line, index) => {
+                const yPos = canvas.height - padding - (index * fontSize * 1.4);
+                ctx.font = `italic bold ${fontSize * (index === 4 ? 1.3 : 1)}px 'Pretendard'`;
+                ctx.fillStyle = line.color;
+                
+                ctx.strokeText(line.text, canvas.width - padding, yPos);
+                ctx.fillText(line.text, canvas.width - padding, yPos);
             });
         }
 
-        // 초기화
+        // 리셋 함수
         function resetEdit() {
-            document.querySelectorAll('input').forEach(i => i.value = (i.type === 'range' ? 0 : ''));
+            document.getElementById('boost').value = 0;
+            document.querySelectorAll('input[type="text"]').forEach(i => i.value = '');
             drawAll();
         }
 
-        // 저장하기
+        // 갤러리 저장
         function saveImage() {
-            if (!originalImg) return alert('사진을 먼저 불러와주세요!');
+            if (!originalImg) return alert('먼저 사진을 불러오세요!');
             const link = document.createElement('a');
-            link.download = `대물기록_${new Date().getTime()}.jpg`;
+            link.download = `어신의도구_인증샷_${new Date().getTime()}.jpg`;
             link.href = canvas.toDataURL('image/jpeg', 0.9);
             link.click();
-            alert('인증샷이 갤러리에 저장되었습니다! 이제 자랑하러 가시죠.');
+            alert('보정된 사진이 저장되었습니다! 밴드에 자랑하러 가시죠!');
         }
     </script>
 </body>
